@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B5BDB">
+<title>Project Eye</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --blue:#3B5BDB; --blue-2:#4C6EF5; --blue-soft:#EDF2FF;
+  --bg:#F4F6FB; --card:#fff; --text:#1B2333; --muted:#6B7280; --line:#E6E9F2;
+  --ok:#12B76A; --ok-soft:#E7F8F0; --warn:#F59E0B; --warn-soft:#FFF5E1;
+  --bad:#E03131; --bad-soft:#FDECEC; --off:#98A2B3; --off-soft:#F1F3F7;
+  --r:20px; --shadow:0 6px 24px rgba(27,35,51,.06);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+.screen{min-height:100%;display:flex;flex-direction:column}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Welcome ---------- */
+#welcome{padding:calc(32px + var(--safe-t)) 22px 28px;background:linear-gradient(170deg,#3B5BDB 0%,#4C6EF5 45%,var(--bg) 45.2%)}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.brand img{width:48px;height:48px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.brand b{font-size:22px;font-weight:800;letter-spacing:-.3px;display:block}
+.brand span{font-size:13px;opacity:.85}
+.hero{color:#fff;margin:34px 0 30px}
+.hero h1{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.5px}
+.hero p{margin:0;opacity:.88;font-size:15px;line-height:1.5}
+.mode-card{background:var(--card);border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center;box-shadow:var(--shadow);margin-bottom:14px;width:100%;text-align:left;transition:transform .12s}
+.mode-card:active{transform:scale(.98)}
+.mode-ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none}
+.mode-ico svg.i{width:28px;height:28px}
+.mode-card b{font-size:17px;display:block;margin-bottom:3px}
+.mode-card small{color:var(--muted);font-size:13px;line-height:1.45;display:block}
+.mode-card .chev{margin-left:auto;color:var(--off)}
+.foot{margin-top:auto;text-align:center;color:var(--muted);font-size:12px;padding-top:24px}
+
+/* ---------- Common ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,246,251,.92);backdrop-filter:blur(10px);padding:calc(14px + var(--safe-t)) 18px 12px;display:flex;align-items:center;gap:12px}
+.topbar h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.topbar .sub{font-size:12.5px;color:var(--muted);font-weight:500}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow);flex:none}
+.content{padding:4px 18px calc(96px + var(--safe-b));flex:1}
+.card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:12px}
+.card h3{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.card h3 svg.i{width:18px;height:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.l0{color:var(--ok);background:var(--ok-soft)} .l1{color:#B86E00;background:var(--warn-soft)}
+.l2{color:var(--bad);background:var(--bad-soft)} .lx{color:var(--off);background:var(--off-soft)}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty svg.i{width:44px;height:44px;color:#C3CAD9;margin-bottom:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:15px;font-weight:700;font-size:15px;width:100%}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(59,91,219,.3)}
+.btn-soft{background:var(--blue-soft);color:var(--blue)}
+.btn-danger{background:var(--bad-soft);color:var(--bad)}
+
+/* ---------- Bottom nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + var(--safe-b))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--off);padding:6px 0;border-radius:14px;position:relative}
+.nav button.on{color:var(--blue)}
+.nav button.on svg.i{background:var(--blue-soft);border-radius:10px;padding:3px;width:40px;height:28px}
+.nav .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+/* ---------- Fleet ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:22px;display:block;font-weight:800}
+.stat span{font-size:11px;color:var(--muted);font-weight:600}
+.sec-title{font-size:15px;font-weight:800;margin:6px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec-title small{font-weight:600;color:var(--muted);font-size:12px}
+.car{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;width:100%;text-align:left;display:block;border-left:5px solid var(--off);transition:transform .12s}
+.car:active{transform:scale(.985)}
+.car.b0{border-left-color:var(--ok)} .car.b1{border-left-color:var(--warn)} .car.b2{border-left-color:var(--bad)}
+.car-top{display:flex;align-items:center;gap:12px}
+.car-av{width:44px;height:44px;border-radius:14px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
+.car-name{font-weight:700;font-size:16px}
+.car-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.car-top .pill{margin-left:auto}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mini{border-radius:13px;padding:9px 10px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.mini svg.i{width:17px;height:17px}
+.reason{margin-top:10px;font-size:13px;font-weight:600}
+
+/* ---------- Detail ---------- */
+.video{position:relative;border-radius:var(--r);overflow:hidden;background:#0F1424;aspect-ratio:4/3;box-shadow:var(--shadow);margin-bottom:12px}
+.video img{width:100%;height:100%;object-fit:cover;display:block}
+.video .ph{position:absolute;inset:0;display:grid;place-items:center;color:#7C88A8;font-size:13px;text-align:center;padding:20px}
+.video .live{position:absolute;top:12px;left:12px;background:rgba(224,49,49,.92);color:#fff;font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;letter-spacing:.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid2 .card{margin:0}
+.big{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:2px 0 8px}
+.big small{font-size:14px;color:var(--muted);font-weight:600}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-weight:700}
+.bar{height:10px;border-radius:6px;background:var(--off-soft);overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--ok);transition:width .4s,background .4s}
+.scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--off);font-weight:600}
+.map{height:220px;border-radius:16px;overflow:hidden;margin-top:10px;position:relative;z-index:0}
+#fleetMap{position:relative;z-index:0;height:calc(100vh - 190px);min-height:380px;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.dot-marker{width:22px;height:22px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+/* ---------- Alerts ---------- */
+.chips{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+.chip{padding:8px 14px;border-radius:999px;background:var(--card);font-size:13px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);white-space:nowrap}
+.chip.on{background:var(--blue);color:#fff}
+.al{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:13px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.al-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.al-ico svg.i{width:19px;height:19px}
+.al b{font-size:14px;display:block}
+.al small{font-size:12px;color:var(--muted)}
+.al time{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.day{font-size:12px;font-weight:700;color:var(--muted);margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.6px}
+
+/* ---------- Settings / forms ---------- */
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row b{font-size:14.5px;display:block}
+.row small{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{margin-bottom:12px}
+.field label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px}
+.field input{width:100%;height:48px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font-size:15px;background:#FAFBFD;color:var(--text);outline:none}
+.field input:focus{border-color:var(--blue);background:#fff}
+.switch{width:50px;height:30px;border-radius:15px;background:#D5DAE5;position:relative;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.switch.on{background:var(--blue)} .switch.on::after{transform:translateX(20px)}
+.note{font-size:12.5px;line-height:1.5;color:var(--muted);background:var(--blue-soft);border-radius:14px;padding:12px 14px;margin-top:12px}
+.sheet-bg{position:fixed;inset:0;background:rgba(15,20,36,.45);z-index:50;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + var(--safe-b));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#D5DAE5;margin:0 auto 16px}
+.sheet h3{margin:0 0 16px;font-size:19px;font-weight:800}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:#1B2333;color:#fff;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+
+/* ---------- Driver mode (dark, glanceable) ---------- */
+#driver{background:#0D1220;color:#E8ECF5;min-height:100vh;padding:calc(14px + var(--safe-t)) 20px calc(20px + var(--safe-b))}
+#driver .dtop{display:flex;align-items:center;gap:12px}
+#driver .iconbtn{background:#1A2135;box-shadow:none;color:#B8C1D9}
+#driver .dcar{font-weight:700;font-size:16px}
+#driver .dsub{font-size:12px;color:#7C88A8;display:flex;align-items:center;gap:6px}
+.conn{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.conn.off{background:var(--bad)}
+.dclock{margin-left:auto;text-align:right}
+.dclock b{font-size:22px;font-weight:800;display:block;letter-spacing:-.5px}
+.dclock span{font-size:12px;color:#7C88A8}
+.ring-wrap{display:grid;place-items:center;margin:34px 0 26px}
+.ring{width:min(74vw,310px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;position:relative;transition:background .4s, box-shadow .4s;background:radial-gradient(circle at 50% 40%,#1D2E25,#122019);box-shadow:0 0 0 10px rgba(18,183,106,.16),0 0 60px rgba(18,183,106,.22)}
+.ring::before{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid currentColor;opacity:.55}
+.ring .ri{position:relative}
+.ring svg.i{width:54px;height:54px;stroke-width:2.2;margin-bottom:8px}
+.ring b{display:block;font-size:clamp(30px,10vw,40px);font-weight:800;letter-spacing:1px}
+.ring span{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:4px;padding:0 26px}
+.ring.s0{color:#3DDC97}
+.ring.s1{color:#FFC043;background:radial-gradient(circle at 50% 40%,#3A2E12,#221B0B);box-shadow:0 0 0 10px rgba(245,158,11,.18),0 0 60px rgba(245,158,11,.28)}
+.ring.s2{color:#FF6B6B;background:radial-gradient(circle at 50% 40%,#45171A,#2A0E10);box-shadow:0 0 0 10px rgba(224,49,49,.22),0 0 70px rgba(224,49,49,.4);animation:pulse 1s infinite}
+.ring.sx{color:#7C88A8;background:radial-gradient(circle at 50% 40%,#1E2538,#151B2B);box-shadow:0 0 0 10px rgba(124,136,168,.12)}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(224,49,49,.1),0 0 90px rgba(224,49,49,.55)}}
+.dtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dtile{background:#161D2F;border-radius:18px;padding:14px 8px;text-align:center;border:2px solid transparent;transition:border-color .3s,background .3s}
+.dtile svg.i{width:26px;height:26px;margin-bottom:6px}
+.dtile b{display:block;font-size:13px;font-weight:700}
+.dtile small{display:block;font-size:11.5px;color:#7C88A8;margin-top:2px}
+.dtile.t0 svg.i{color:#3DDC97}
+.dtile.t1{border-color:#F59E0B;background:#2A2312} .dtile.t1 svg.i{color:#FFC043}
+.dtile.t2{border-color:#E03131;background:#2E1416} .dtile.t2 svg.i{color:#FF6B6B}
+.dtile.tx svg.i{color:#5B6788}
+.dspeed{display:flex;justify-content:center;align-items:baseline;gap:6px;margin-top:22px;color:#B8C1D9}
+.dspeed b{font-size:44px;font-weight:800;color:#fff;letter-spacing:-1px}
+.dhint{text-align:center;font-size:12px;color:#5B6788;margin-top:14px}
+</style>
+</head>
+<body>
+
+<!-- ================= WELCOME ================= -->
+<section id="welcome" class="screen hidden">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Project Eye</b><span>Sistem Pemantauan Pemandu</span></div></div>
+  <div class="hero">
+    <h1>Pemandu selamat,<br>perjalanan selamat.</h1>
+    <p>Pantau tahap mengantuk, penggunaan phone dan alkohol secara masa nyata.</p>
+  </div>
+  <button class="mode-card" data-mode="driver">
+    <div class="mode-ico" style="background:#E7F8F0;color:#12B76A"><svg class="i"><use href="#ic-wheel"/></svg></div>
+    <div><b>Mod Pemandu</b><small>Paparan ringkas untuk dashboard kenderaan. Sekali pandang terus faham.</small></div>
+    <svg class="i chev"><use href="#ic-chev"/></svg>
+  </button>
+  <button class="mode-card" data-mode="monitor">
+    <div class="mode-ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#ic-grid"/></svg></div>
+    <div><b>Mod Pemantau</b><small>Untuk pemilik, keluarga atau penyelia. Video live, GPS dan sejarah amaran.</small></div>
+    <svg class="i chev"><use href="#ic-chev"/></svg>
+  </button>
+  <div class="foot">Driver Anti-Drowsiness Detection System · PSM 2 UTeM</div>
+</section>
+
+<!-- ================= DRIVER ================= -->
+<section id="driver" class="screen hidden">
+  <div class="dtop">
+    <button class="iconbtn" id="dExit" aria-label="Tukar mod"><svg class="i"><use href="#ic-back"/></svg></button>
+    <div><div class="dcar" id="dCar">–</div><div class="dsub"><i class="conn" id="dConn"></i><span id="dConnTxt">Menyambung…</span></div></div>
+    <div class="dclock"><b id="dTime">--:--</b><span id="dDate"></span></div>
+  </div>
+  <div class="ring-wrap">
+    <div class="ring sx" id="dRing"><div class="ri"><svg class="i" id="dRingIco"><use href="#ic-shield"/></svg><b id="dState">MENYAMBUNG</b><span id="dReason">Sila tunggu…</span></div></div>
+  </div>
+  <div class="dtiles">
+    <div class="dtile tx" id="tEye"><svg class="i"><use href="#ic-eye"/></svg><b>Mata</b><small id="tEyeTxt">–</small></div>
+    <div class="dtile tx" id="tPhone"><svg class="i"><use href="#ic-phone"/></svg><b>Phone</b><small id="tPhoneTxt">–</small></div>
+    <div class="dtile tx" id="tAlc"><svg class="i"><use href="#ic-drop"/></svg><b>Alkohol</b><small id="tAlcTxt">–</small></div>
+  </div>
+  <div class="dspeed"><b id="dSpeed">0</b><span>km/j</span></div>
+  <div class="dhint">Skrin kekal hidup. Jangan sentuh phone semasa memandu.</div>
+</section>
+
+<!-- ================= MONITOR ================= -->
+<section id="monitor" class="screen hidden">
+  <!-- Fleet -->
+  <div id="pg-fleet">
+    <div class="topbar"><div style="flex:1"><div class="sub" id="greet">Selamat datang</div><h2>Kenderaan</h2></div><button class="iconbtn" data-open-add aria-label="Tambah"><svg class="i"><use href="#ic-plus"/></svg></button></div>
+    <div class="content">
+      <div class="stats">
+        <div class="stat"><b id="sAll">0</b><span>Jumlah</span></div>
+        <div class="stat"><b id="sOk" style="color:var(--ok)">0</b><span>Selamat</span></div>
+        <div class="stat"><b id="sWarn" style="color:var(--warn)">0</b><span>Amaran</span></div>
+        <div class="stat"><b id="sBad" style="color:var(--bad)">0</b><span>Bahaya</span></div>
+      </div>
+      <div class="sec-title">Status semasa <small id="lastUpd"></small></div>
+      <div id="carList"></div>
+    </div>
+  </div>
+
+  <!-- Detail -->
+  <div id="pg-detail" class="hidden">
+    <div class="topbar"><button class="iconbtn" id="detBack" aria-label="Kembali"><svg class="i"><use href="#ic-back"/></svg></button><div style="flex:1;min-width:0"><h2 id="detName">–</h2><div class="sub" id="detSub">–</div></div><span class="pill lx" id="detPill">–</span></div>
+    <div class="content">
+      <div class="video"><img id="detVideo" alt=""><div class="ph" id="detPh">Memuatkan video…</div><div class="live" id="detLive">● LIVE</div></div>
+      <div class="grid2">
+        <div class="card"><h3><svg class="i"><use href="#ic-eye"/></svg>Mengantuk</h3><div id="dvDrowsy"></div></div>
+        <div class="card"><h3><svg class="i"><use href="#ic-phone"/></svg>Main phone</h3><div id="dvPhone"></div></div>
+      </div>
+      <div class="card"><h3><svg class="i"><use href="#ic-drop"/></svg>Tahap alkohol</h3><div id="dvAlc"></div></div>
+      <div class="card"><h3><svg class="i"><use href="#ic-pin"/></svg>Lokasi GPS</h3><div id="dvGps"></div><div class="map" id="detMap"></div></div>
+      <div class="card"><h3><svg class="i"><use href="#ic-chart"/></svg>Data teknikal</h3><div id="dvTech"></div></div>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div id="pg-map" class="hidden">
+    <div class="topbar"><div style="flex:1"><div class="sub">Semua kenderaan</div><h2>Peta</h2></div></div>
+    <div class="content"><div id="fleetMap"></div></div>
+  </div>
+
+  <!-- Alerts -->
+  <div id="pg-alerts" class="hidden">
+    <div class="topbar"><div style="flex:1"><div class="sub">Direkod semasa app dibuka</div><h2>Amaran</h2></div><button class="iconbtn" id="alExport" aria-label="Eksport CSV"><svg class="i"><use href="#ic-download"/></svg></button></div>
+    <div class="content">
+      <div class="chips" id="alChips">
+        <button class="chip on" data-f="all">Semua</button><button class="chip" data-f="2">Bahaya</button><button class="chip" data-f="1">Amaran</button>
+      </div>
+      <div id="alList"></div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="pg-settings" class="hidden">
+    <div class="topbar"><div style="flex:1"><div class="sub">Kenderaan & pilihan</div><h2>Tetapan</h2></div></div>
+    <div class="content">
+      <div class="sec-title">Kenderaan saya</div>
+      <div class="card" id="setCars"></div>
+      <div style="margin-top:12px"><button class="btn btn-soft" data-open-add><svg class="i"><use href="#ic-plus"/></svg>Tambah kenderaan</button></div>
+      <div class="sec-title" style="margin-top:22px">Pilihan</div>
+      <div class="card">
+        <div class="row"><div class="grow"><b>Getar bila bahaya</b><small>Phone bergetar bila status jadi BAHAYA</small></div><button class="switch" id="swVib" aria-label="Getar"></button></div>
+        <div class="row"><div class="grow"><b>Tukar ke Mod Pemandu</b><small>Paparan ringkas untuk dalam kenderaan</small></div><button class="iconbtn" id="toDriver"><svg class="i"><use href="#ic-wheel"/></svg></button></div>
+      </div>
+      <button class="btn btn-danger" id="clearAlerts" style="margin-top:12px"><svg class="i"><use href="#ic-trash"/></svg>Padam sejarah amaran</button>
+      <div class="note">Project Eye v1.0 · Driver Anti-Drowsiness Detection System Using Camera Monitoring. App ini paparan sahaja. Amaran dan buzzer dikawal oleh Raspberry Pi dalam kenderaan.</div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button data-pg="fleet" class="on"><svg class="i"><use href="#ic-car"/></svg>Kenderaan</button>
+    <button data-pg="map"><svg class="i"><use href="#ic-map"/></svg>Peta</button>
+    <button data-pg="alerts"><svg class="i"><use href="#ic-bell"/></svg>Amaran<span class="badge hidden" id="alBadge">0</span></button>
+    <button data-pg="settings"><svg class="i"><use href="#ic-gear"/></svg>Tetapan</button>
+  </nav>
+</section>
+
+<!-- ================= Add car sheet ================= -->
+<div class="sheet-bg hidden" id="addSheet">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3 id="addTitle">Tambah kenderaan</h3>
+    <div class="field"><label>Nama kenderaan</label><input id="fName" placeholder="cth: Bas 1 / Kereta PGQ8879"></div>
+    <div class="field"><label>Link Raspberry Pi</label><input id="fUrl" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://pgq8879.mukhlisfyp.com.de"></div>
+    <div class="field"><label>Kunci akses</label><input id="fKey" type="password" autocapitalize="off" placeholder="Kunci yang sama dengan dashboard"></div>
+    <div id="fMsg" class="note hidden"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <button class="btn btn-soft" id="fTest">Uji sambungan</button>
+      <button class="btn btn-primary" id="fSave">Simpan</button>
+    </div>
+    <button class="btn" id="fDemo" style="margin-top:8px;color:var(--muted);font-size:13.5px;height:42px">Tambah kenderaan demo (tanpa Pi)</button>
+  </div>
+</div>
+
+<!-- Driver: choose vehicle sheet -->
+<div class="sheet-bg hidden" id="pickSheet">
+  <div class="sheet"><div class="grab"></div><h3>Pilih kenderaan anda</h3><div id="pickList"></div>
+  <button class="btn btn-soft" data-open-add style="margin-top:12px"><svg class="i"><use href="#ic-plus"/></svg>Tambah kenderaan</button></div>
+</div>
+
+<!-- ================= Icons ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ic-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="ic-drop" viewBox="0 0 24 24"><path d="M12 2.7 6.3 9.5a7 7 0 1 0 11.4 0z"/></symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="ic-car" viewBox="0 0 24 24"><path d="M5 17h14v-4.5l-1.8-5A2 2 0 0 0 15.3 6H8.7a2 2 0 0 0-1.9 1.5L5 12.5z"/><path d="M5 12.5h14M5 17v2M19 17v2"/><circle cx="8" cy="14.8" r=".6"/><circle cx="16" cy="14.8" r=".6"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="ic-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 14.2V21M9.9 11.4 3.4 9.8M14.1 11.4l6.5-1.6"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="ic-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M12 20h.01"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<script>
+/* ===================== Storage ===================== */
+const LS = {cars:'pe_app_cars_v1', alerts:'pe_app_alerts_v1', pref:'pe_app_pref_v1'};
+const load = (k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save = (k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cars   = load(LS.cars, []);
+let alerts = load(LS.alerts, []);
+let pref   = load(LS.pref, {mode:null, driverCar:null, vibrate:true});
+const $ = s=>document.querySelector(s);
+const $$ = s=>[...document.querySelectorAll(s)];
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = id=>`<svg class="i"><use href="#ic-${id}"/></svg>`;
+const LVL_TXT = ['SELAMAT','AMARAN','BAHAYA'];
+const cleanUrl = u=>u.trim().replace(/\/+$/,'').replace(/\/api\/status.*$/,'');
+
+/* ===================== Data ===================== */
+const state = {};   // car.id -> {ok, s, ev, t}
+async function fetchStatus(car){
+  if(car.demo) return demoStatus(car);
+  const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 5000);
+  try{
+    const r = await fetch(`${car.url}/api/status?key=${encodeURIComponent(car.key)}`, {cache:'no-store', signal:ctl.signal});
+    if(r.status===401||r.status===403) throw new Error('Kunci akses salah');
+    if(!r.ok) throw new Error('Ralat pelayan ('+r.status+')');
+    const j = await r.json();
+    if(!j || typeof j!=='object' || !('drowsy' in j)) throw new Error('Data tidak dikenali (semak kunci akses)');
+    return j;
+  } finally { clearTimeout(to); }
+}
+
+/* Tukar data Pi -> tahap 0 selamat / 1 amaran / 2 bahaya */
+function evaluate(s){
+  const di = s.drowsy_info||{};
+  const dTxt = String(s.drowsy ?? di.level ?? '').toUpperCase();
+  let dl = 0, dWhy = 'Mata normal';
+  if(/TIDUR|SLEEP|BAHAYA/.test(dTxt)) {dl=2; dWhy='Pemandu tertidur';}
+  else if(/MENGANTUK|DROWS|AMARAN/.test(dTxt)) {dl=1; dWhy='Tanda mengantuk';}
+  else if(/MENGUAP|YAWN/.test(dTxt) || di.yawning) {dl=1; dWhy='Pemandu menguap';}
+  else if(/TIADA MUKA|NO FACE/.test(dTxt) || di.face===false) {dl=1; dWhy='Muka tidak dikesan';}
+  else if(dTxt && !/NORMAL|SEDAR|OK|AWAKE|BIASA|AKTIF|BAIK/.test(dTxt)) {dl=1; dWhy=s.drowsy;}
+  if((di.eyes_closed_s||0)>=2 && dl<2){dl=2; dWhy=`Mata tertutup ${(+di.eyes_closed_s).toFixed(1)}s`;}
+
+  const pl = (s.phone || (s.phone_info||{}).detected) ? 2 : 0;
+  const a = s.alcohol||{}; const aTxt = String(a.status||'NORMAL').toUpperCase();
+  const al = /BAHAYA|DANGER/.test(aTxt)?2:/AMARAN|WARN/.test(aTxt)?1:0;
+
+  const items = {
+    drowsy:{l:dl, short: dl? (dl===2?'Bahaya':(/MUKA/.test(dTxt)?'Tiada muka':'Amaran')) :'Normal', why:dWhy, raw:s.drowsy},
+    phone:{l:pl, short: pl?'Dikesan':'Tiada', why: pl?'Phone digunakan':'Tiada phone'},
+    alcohol:{l:al, short: aTxt.charAt(0)+aTxt.slice(1).toLowerCase(), why: al?`Alkohol ${aTxt}`:'Tiada alkohol'},
+  };
+  const overall = Math.max(dl,pl,al);
+  const order = ['alcohol','drowsy','phone'].sort((x,y)=>items[y].l-items[x].l);
+  const reasons = order.filter(k=>items[k].l>0).map(k=>items[k].why);
+  return {overall, items, reason: reasons.length? reasons.join(' · ') : 'Semua normal'};
+}
+
+/* ===================== Alert log ===================== */
+const prevLv = {};
+function logAlerts(car, ev){
+  const p = prevLv[car.id] || {}; let added = false;
+  for(const k of ['drowsy','phone','alcohol']){
+    const l = ev.items[k].l;
+    if(l>0 && l>(p[k]||0)){
+      alerts.unshift({t:Date.now(), car:car.name, cat:k, l, why:ev.items[k].why});
+      added = true;
+    }
+    p[k]=l;
+  }
+  prevLv[car.id]=p;
+  if(added){ alerts = alerts.slice(0,400); save(LS.alerts, alerts); unread += 1; renderBadge(); if(curPg==='alerts') renderAlerts(); }
+}
+let unread = 0;
+function renderBadge(){ const b=$('#alBadge'); b.textContent=unread>99?'99+':unread; b.classList.toggle('hidden', !unread || curPg==='alerts'); }
+
+/* ===================== Polling ===================== */
+let pollTimer=null;
+async function pollOnce(){
+  const list = pref.mode==='driver' ? cars.filter(c=>c.id===pref.driverCar) : cars;
+  await Promise.all(list.map(async car=>{
+    try{
+      const s = await fetchStatus(car); const ev = evaluate(s);
+      state[car.id] = {ok:true, s, ev, t:Date.now()};
+      logAlerts(car, ev);
+      if(pref.vibrate && ev.overall===2 && (prevOverall[car.id]??0)<2 && navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+      prevOverall[car.id]=ev.overall;
+    }catch(e){
+      const old = state[car.id]||{};
+      state[car.id] = {...old, ok:false, err: e.name==='AbortError'?'Tiada respons':(e.message==='Failed to fetch'?'Tidak dapat sambung':e.message)};
+    }
+  }));
+  render();
+}
+const prevOverall = {};
+function startPolling(){
+  clearTimeout(pollTimer);
+  const loop = async()=>{ await pollOnce(); pollTimer = setTimeout(loop, pref.mode==='driver'||curPg==='detail' ? 1000 : 2000); };
+  loop();
+}
+
+/* ===================== Render ===================== */
+function render(){
+  if(pref.mode==='driver') renderDriver();
+  else if(pref.mode==='monitor'){ if(curPg==='fleet') renderFleet(); if(curPg==='detail') renderDetail(); if(curPg==='map') renderFleetMap(); }
+}
+
+/* ---- Driver ---- */
+function renderDriver(){
+  const car = cars.find(c=>c.id===pref.driverCar);
+  $('#dCar').textContent = car? car.name : 'Tiada kenderaan';
+  const st = car && state[car.id];
+  const ring = $('#dRing');
+  const tiles = {drowsy:'#tEye', phone:'#tPhone', alcohol:'#tAlc'};
+  if(!st || !st.ok){
+    ring.className='ring sx'; $('#dState').textContent = st? 'TERPUTUS':'MENYAMBUNG';
+    $('#dReason').textContent = st? (st.err||'Tiada sambungan ke Pi') : 'Sila tunggu…';
+    $('#dRingIco').innerHTML='<use href="#ic-off"/>';
+    $('#dConn').classList.add('off'); $('#dConnTxt').textContent = st? 'Tiada sambungan':'Menyambung…';
+    Object.values(tiles).forEach(t=>{$(t).className='dtile tx'; $(t+'Txt').textContent='–';});
+    return;
+  }
+  const {ev, s} = st;
+  ring.className = 'ring s'+ev.overall;
+  $('#dState').textContent = LVL_TXT[ev.overall];
+  $('#dReason').textContent = ev.reason;
+  $('#dRingIco').innerHTML = `<use href="#ic-${ev.overall?'alert':'shield'}"/>`;
+  $('#dConn').classList.remove('off'); $('#dConnTxt').textContent='Disambung · masa nyata';
+  for(const k in tiles){ $(tiles[k]).className='dtile t'+ev.items[k].l; $(tiles[k]+'Txt').textContent=ev.items[k].short; }
+  $('#dSpeed').textContent = Math.round((s.gps||{}).speed_kmh||0);
+}
+function tickClock(){
+  const d=new Date();
+  $('#dTime').textContent = d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false});
+  $('#dDate').textContent = d.toLocaleDateString('ms-MY',{weekday:'short',day:'numeric',month:'short'});
+}
+
+/* ---- Fleet ---- */
+function lvlOf(id){ const st=state[id]; return !st? -2 : !st.ok? -1 : st.ev.overall; }
+function pillHtml(id){
+  const l = lvlOf(id);
+  if(l===-2) return '<span class="pill lx">Menyambung</span>';
+  if(l===-1) return '<span class="pill lx">Luar talian</span>';
+  return `<span class="pill l${l}">${LVL_TXT[l]}</span>`;
+}
+function renderFleet(){
+  const h=new Date().getHours();
+  $('#greet').textContent = h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam';
+  const box = $('#carList');
+  if(!cars.length){
+    box.innerHTML = `<div class="card empty">${ico('car')}<div style="font-weight:700;color:var(--text);margin-bottom:4px">Belum ada kenderaan</div>Tambah Raspberry Pi kenderaan anda untuk mula memantau.<button class="btn btn-primary" data-open-add style="margin-top:16px">${ico('plus')}Tambah kenderaan</button></div>`;
+  } else {
+    box.innerHTML = cars.map(c=>{
+      const st=state[c.id]; const l=lvlOf(c.id);
+      let minis='', meta='Menyambung…', reason='';
+      if(st && st.ok){
+        const it=st.ev.items, g=st.s.gps||{};
+        minis = [['eye','drowsy'],['phone','phone'],['drop','alcohol']].map(([i,k])=>`<div class="mini l${it[k].l}">${ico(i)}${esc(it[k].short)}</div>`).join('');
+        meta = `${Math.round(g.speed_kmh||0)} km/j · ${g.fix?g.satellites+' satelit':'GPS tiada fix'}`;
+        if(st.ev.overall) reason = `<div class="reason" style="color:${st.ev.overall===2?'var(--bad)':'#B86E00'}">⚠ ${esc(st.ev.reason)}</div>`;
+      } else if(st){ meta = esc(st.err||'Luar talian'); }
+      return `<button class="car b${l<0?'x':l}" data-car="${c.id}">
+        <div class="car-top"><div class="car-av">${ico('car')}</div><div style="min-width:0"><div class="car-name">${esc(c.name)}</div><div class="car-meta">${meta}</div></div>${pillHtml(c.id)}</div>
+        ${minis?`<div class="minis">${minis}</div>`:''}${reason}</button>`;
+    }).join('');
+  }
+  const ls = cars.map(c=>lvlOf(c.id));
+  $('#sAll').textContent=cars.length; $('#sOk').textContent=ls.filter(l=>l===0).length;
+  $('#sWarn').textContent=ls.filter(l=>l===1).length; $('#sBad').textContent=ls.filter(l=>l===2).length;
+  $('#lastUpd').textContent = cars.length? 'Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour12:false}) : '';
+}
+
+/* ---- Detail ---- */
+let detId=null, detMap=null, detMarker=null;
+function openDetail(id){
+  detId=id; const car=cars.find(c=>c.id===id); if(!car) return;
+  showPg('detail');
+  $('#detName').textContent=car.name;
+  const img=$('#detVideo'), ph=$('#detPh');
+  ph.classList.remove('hidden'); ph.textContent='Memuatkan video…'; $('#detLive').classList.add('hidden');
+  if(car.demo){ img.removeAttribute('src'); ph.textContent='Kenderaan demo: tiada video'; }
+  else {
+    img.onload=()=>{ph.classList.add('hidden');$('#detLive').classList.remove('hidden');};
+    img.onerror=()=>{ph.textContent='Video tidak dapat dimuatkan';};
+    img.src=`${car.url}/video_feed?key=${encodeURIComponent(car.key)}`;
+  }
+  setTimeout(()=>{
+    if(!window.L) return;
+    if(!detMap){
+      detMap=L.map('detMap',{zoomControl:false,attributionControl:true}).setView([2.27,102.27],16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(detMap);
+    }
+    detMap.invalidateSize(); renderDetail(true);
+  },60);
+  renderDetail(true);
+}
+function closeDetail(){ const img=$('#detVideo'); img.onload=img.onerror=null; img.removeAttribute('src'); detId=null; showPg('fleet'); }
+function renderDetail(center){
+  const car=cars.find(c=>c.id===detId); if(!car) return;
+  const st=state[car.id];
+  $('#detPill').outerHTML = pillHtml(car.id).replace('<span class="pill','<span id="detPill" class="pill');
+  if(!st || !st.ok){
+    $('#detSub').textContent = st? (st.err||'Luar talian') : 'Menyambung…';
+    return;
+  }
+  const {s,ev}=st, di=s.drowsy_info||{}, pi=s.phone_info||{}, a=s.alcohol||{}, g=s.gps||{};
+  $('#detSub').textContent = `${ev.reason} · ${new Date(st.t).toLocaleTimeString('ms-MY',{hour12:false})}`;
+  $('#dvDrowsy').innerHTML = `<span class="pill l${ev.items.drowsy.l}">${esc(s.drowsy||'–')}</span>
+    <div class="kv" style="margin-top:12px"><span>Mata tertutup</span><span>${(+(di.eyes_closed_s||0)).toFixed(1)} s</span></div>
+    <div class="kv"><span>Menguap</span><span>${di.yawning?'Ya':'Tidak'}</span></div>`;
+  $('#dvPhone').innerHTML = `<span class="pill l${ev.items.phone.l}">${s.phone?'DIKESAN':'OK'}</span>
+    <div class="kv" style="margin-top:12px"><span>Keyakinan</span><span>${Math.round((pi.score||0)*100)}%</span></div>
+    <div class="kv"><span>Tempoh</span><span>${(+(pi.seen_s||0)).toFixed(1)} s</span></div>`;
+  const v=+(a.voltage||0), pct=Math.min(100,v/5*100), col=['var(--ok)','var(--warn)','var(--bad)'][ev.items.alcohol.l];
+  $('#dvAlc').innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><div class="big">${v.toFixed(2)} <small>V</small></div><span class="pill l${ev.items.alcohol.l}">${esc(a.status||'NORMAL')}</span></div>
+    <div class="bar"><i style="width:${pct}%;background:${col}"></i></div><div class="scale"><span>0 V</span><span>2.5 V</span><span>5 V</span></div>
+    <div class="kv" style="margin-top:8px"><span>Kenaikan dari asas</span><span>${(+(a.rise||0)).toFixed(2)} V</span></div>`;
+  $('#dvGps').innerHTML = g.fix
+    ? `<div style="display:flex;align-items:baseline;gap:8px"><div class="big">${(+(g.speed_kmh||0)).toFixed(1)} <small>km/j</small></div><span class="pill l0" style="margin-left:auto">${g.satellites} satelit</span></div>
+       <div class="kv"><span>Koordinat</span><span>${(+g.lat).toFixed(5)}, ${(+g.lon).toFixed(5)}</span></div>`
+    : `<span class="pill lx">Tiada GPS fix</span>`;
+  $('#dvTech').innerHTML = `<div class="kv"><span>EAR (mata)</span><span>${di.ear!=null?(+di.ear).toFixed(3):'–'}</span></div>
+    <div class="kv"><span>MAR (mulut)</span><span>${di.mar!=null?(+di.mar).toFixed(3):'–'}</span></div>
+    <div class="kv"><span>Mod pengesanan</span><span>${esc(di.mode||'–')}</span></div>
+    <div class="kv"><span>Kadar YOLO</span><span>${pi.det_fps!=null?(+pi.det_fps).toFixed(1)+' fps':'–'}</span></div>
+    <div class="kv"><span>ID kenderaan</span><span>${esc(s.car_id||'–')}</span></div>`;
+  if(detMap && g.fix && g.lat!=null){
+    const ll=[+g.lat,+g.lon];
+    if(!detMarker) detMarker=L.marker(ll).addTo(detMap); else detMarker.setLatLng(ll);
+    if(center) detMap.setView(ll,17);
+  }
+}
+
+/* ---- Fleet map ---- */
+let fMap=null; const fMarkers={};
+function renderFleetMap(fit){
+  if(!window.L) return;
+  if(!fMap){
+    fMap=L.map('fleetMap').setView([2.27,102.27],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(fMap);
+  }
+  const pts=[];
+  cars.forEach(c=>{
+    const st=state[c.id]; const g=st&&st.ok&&st.s.gps;
+    if(!g||!g.fix) { if(fMarkers[c.id]){fMap.removeLayer(fMarkers[c.id]);delete fMarkers[c.id];} return; }
+    const l=st.ev.overall, ll=[+g.lat,+g.lon]; pts.push(ll);
+    const icon=L.divIcon({className:'',html:`<div class="dot-marker" style="background:${['#12B76A','#F59E0B','#E03131'][l]}"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
+    const pop=`<b>${esc(c.name)}</b><br>${LVL_TXT[l]} · ${Math.round(g.speed_kmh||0)} km/j`;
+    if(!fMarkers[c.id]) fMarkers[c.id]=L.marker(ll,{icon}).addTo(fMap).bindPopup(pop);
+    else fMarkers[c.id].setLatLng(ll).setIcon(icon).setPopupContent(pop);
+  });
+  if(fit && pts.length) fMap.fitBounds(pts,{padding:[50,50],maxZoom:16});
+}
+
+/* ---- Alerts ---- */
+let alFilter='all';
+const CAT = {drowsy:['eye','Mengantuk'], phone:['phone','Main phone'], alcohol:['drop','Alkohol']};
+function renderAlerts(){
+  const list = alerts.filter(a=>alFilter==='all'||String(a.l)===alFilter);
+  if(!list.length){ $('#alList').innerHTML=`<div class="card empty">${ico('bell')}<div>Tiada amaran direkod</div></div>`; return; }
+  let html='', lastDay='';
+  const today=new Date().toDateString(), yest=new Date(Date.now()-864e5).toDateString();
+  for(const a of list){
+    const d=new Date(a.t), ds=d.toDateString();
+    if(ds!==lastDay){ lastDay=ds; html+=`<div class="day">${ds===today?'Hari ini':ds===yest?'Semalam':d.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}</div>`; }
+    const [ic,name]=CAT[a.cat]||['alert',a.cat];
+    html+=`<div class="al"><div class="al-ico l${a.l}">${ico(ic)}</div><div><b>${esc(a.why)}</b><small>${esc(a.car)} · ${name} · ${LVL_TXT[a.l]}</small></div><time>${d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',hour12:false})}</time></div>`;
+  }
+  $('#alList').innerHTML=html;
+}
+function exportCsv(){
+  if(!alerts.length) return toast('Tiada amaran untuk dieksport');
+  const rows=[['Tarikh','Masa','Kenderaan','Kategori','Tahap','Keterangan']].concat(alerts.map(a=>{const d=new Date(a.t);return[d.toLocaleDateString('ms-MY'),d.toLocaleTimeString('ms-MY',{hour12:false}),a.car,(CAT[a.cat]||[,a.cat])[1],LVL_TXT[a.l],a.why]}));
+  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));
+  const el=document.createElement('a'); el.href=url; el.download='amaran-project-eye.csv'; el.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ---- Settings ---- */
+function renderSettings(){
+  $('#setCars').innerHTML = cars.length ? cars.map(c=>`<div class="row"><div class="car-av">${ico('car')}</div><div class="grow"><b>${esc(c.name)}</b><small>${c.demo?'Kenderaan demo':esc(c.url)}</small></div><button class="iconbtn" data-del="${c.id}" aria-label="Padam" style="color:var(--bad)">${ico('trash')}</button></div>`).join('')
+    : '<div class="muted" style="font-size:13.5px">Belum ada kenderaan.</div>';
+  $('#swVib').classList.toggle('on', !!pref.vibrate);
+}
+
+/* ===================== Navigation ===================== */
+let curPg='fleet';
+function showPg(pg){
+  curPg=pg;
+  ['fleet','detail','map','alerts','settings'].forEach(p=>$('#pg-'+p).classList.toggle('hidden',p!==pg));
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.pg===pg || (pg==='detail'&&b.dataset.pg==='fleet')));
+  if(pg==='alerts'){ unread=0; renderAlerts(); }
+  if(pg==='settings') renderSettings();
+  if(pg==='map') setTimeout(()=>{ renderFleetMap(true); fMap&&fMap.invalidateSize(); },60);
+  if(pg==='fleet') renderFleet();
+  renderBadge(); window.scrollTo(0,0);
+}
+function setMode(m){
+  pref.mode=m; save(LS.pref,pref);
+  $('#welcome').classList.toggle('hidden', !!m);
+  $('#driver').classList.toggle('hidden', m!=='driver');
+  $('#monitor').classList.toggle('hidden', m!=='monitor');
+  document.querySelector('meta[name=theme-color]').content = m==='driver' ? '#0D1220' : '#3B5BDB';
+  if(m==='driver'){
+    if(!cars.find(c=>c.id===pref.driverCar)){ pref.driverCar=null; openPick(); }
+    keepAwake(true); startPolling();
+  } else if(m==='monitor'){ keepAwake(false); showPg('fleet'); startPolling(); }
+  else { keepAwake(false); clearTimeout(pollTimer); }
+}
+
+/* ---- Wake lock (Mod Pemandu) ---- */
+let wl=null;
+async function keepAwake(on){
+  try{
+    if(on && 'wakeLock' in navigator){ wl = await navigator.wakeLock.request('screen'); }
+    else if(!on && wl){ await wl.release(); wl=null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && pref.mode==='driver') keepAwake(true); });
+
+/* ===================== Sheets ===================== */
+function openSheet(id){ $(id).classList.remove('hidden'); }
+function closeSheet(id){ $(id).classList.add('hidden'); }
+$$('.sheet-bg').forEach(bg=>bg.addEventListener('click',e=>{ if(e.target===bg && !(bg.id==='pickSheet'&&!pref.driverCar&&cars.length)) closeSheet('#'+bg.id); }));
+function openAdd(){
+  $('#fName').value=''; $('#fUrl').value=cars.some(c=>!c.demo)?'':'https://pgq8879.mukhlisfyp.com.de'; $('#fKey').value='';
+  $('#fMsg').classList.add('hidden'); closeSheet('#pickSheet'); openSheet('#addSheet');
+}
+function formCar(){
+  const url=cleanUrl($('#fUrl').value);
+  return {id:'c'+Date.now().toString(36), name:$('#fName').value.trim(), url, key:$('#fKey').value.trim()};
+}
+function msg(t,bad){ const m=$('#fMsg'); m.classList.remove('hidden'); m.style.background=bad?'var(--bad-soft)':'var(--ok-soft)'; m.style.color=bad?'var(--bad)':'#0A7A4A'; m.innerHTML=t; }
+async function testCar(c){
+  if(!/^https?:\/\//.test(c.url)) return msg('Link mesti bermula dengan https:// atau http://',true), false;
+  if(location.protocol==='https:' && c.url.startsWith('http:')) return msg('App ini guna https, jadi link http (cth Mukhlis.local) disekat oleh phone. Guna link https Cloudflare.',true), false;
+  if(!c.key) return msg('Sila masukkan kunci akses',true), false;
+  msg('Menguji sambungan…');
+  try{ const s=await fetchStatus(c); msg(`✓ Berjaya disambung: <b>${esc(s.car_name||s.car_id||'Pi')}</b>`); if(!$('#fName').value.trim() && s.car_name) $('#fName').value=s.car_name; return true; }
+  catch(e){ msg('✗ '+esc(e.name==='AbortError'?'Tiada respons dari Pi':(e.message==='Failed to fetch'?'Tidak dapat sambung. Semak link, Pi hidup & tunnel berjalan.':e.message)),true); return false; }
+}
+function addCar(c){
+  cars.push(c); save(LS.cars,cars);
+  if(pref.mode==='driver'){ pref.driverCar=c.id; save(LS.pref,pref); }
+  closeSheet('#addSheet'); toast(`${c.name} ditambah`); startPolling();
+  if(curPg==='settings') renderSettings(); else render();
+}
+$('#fTest').onclick=()=>testCar(formCar());
+$('#fSave').onclick=async()=>{ const c=formCar(); if(await testCar(c)){ if(!c.name) c.name=$('#fName').value.trim()||'Kenderaan '+(cars.length+1); addCar(c);} };
+$('#fDemo').onclick=()=>addCar({id:'d'+Date.now().toString(36), name:'Bas Demo '+(cars.filter(c=>c.demo).length+1), demo:true, url:'', key:''});
+
+function openPick(){
+  $('#pickList').innerHTML = cars.length ? cars.map(c=>`<button class="mode-card" data-pick="${c.id}" style="box-shadow:none;border:1.5px solid var(--line)"><div class="car-av">${ico('car')}</div><div><b>${esc(c.name)}</b><small>${c.demo?'Demo':esc(c.url)}</small></div>${ico('chev')}</button>`).join('')
+    : '<div class="muted" style="font-size:14px">Tambah kenderaan dahulu.</div>';
+  openSheet('#pickSheet');
+}
+
+/* ===================== Events ===================== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-mode],[data-open-add],[data-car],[data-pg],[data-del],[data-pick],[data-f]'); if(!t) return;
+  if(t.dataset.mode) setMode(t.dataset.mode);
+  else if(t.hasAttribute('data-open-add')) openAdd();
+  else if(t.dataset.car) openDetail(t.dataset.car);
+  else if(t.dataset.pg){ if(curPg==='detail') closeDetail(); showPg(t.dataset.pg); }
+  else if(t.dataset.del){ const c=cars.find(x=>x.id===t.dataset.del); if(c && confirmDel(c)){ cars=cars.filter(x=>x!==c); save(LS.cars,cars); delete state[c.id]; if(fMarkers[c.id]){fMap.removeLayer(fMarkers[c.id]);delete fMarkers[c.id];} renderSettings(); toast(c.name+' dipadam'); } }
+  else if(t.dataset.pick){ pref.driverCar=t.dataset.pick; save(LS.pref,pref); closeSheet('#pickSheet'); renderDriver(); startPolling(); }
+  else if(t.dataset.f){ alFilter=t.dataset.f; $$('#alChips .chip').forEach(c=>c.classList.toggle('on',c===t)); renderAlerts(); }
+});
+let delArm=null;
+function confirmDel(c){ if(delArm===c.id){delArm=null;return true;} delArm=c.id; toast('Tekan sekali lagi untuk padam '+c.name); setTimeout(()=>{if(delArm===c.id)delArm=null},3000); return false; }
+$('#detBack').onclick=closeDetail;
+$('#dExit').onclick=()=>setMode(null);
+$('#toDriver').onclick=()=>setMode('driver');
+$('#dCar').onclick=openPick;
+$('#swVib').onclick=()=>{ pref.vibrate=!pref.vibrate; save(LS.pref,pref); renderSettings(); };
+$('#alExport').onclick=exportCsv;
+let clrArm=false;
+$('#clearAlerts').onclick=()=>{ if(!clrArm){clrArm=true;toast('Tekan sekali lagi untuk padam semua amaran');setTimeout(()=>clrArm=false,3000);return;} clrArm=false; alerts=[]; save(LS.alerts,alerts); unread=0; renderBadge(); toast('Sejarah amaran dipadam'); };
+
+let toastT;
+function toast(t){ let el=$('.toast'); if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el);} el.textContent=t; el.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.add('hidden'),2600); }
+
+/* ===================== Demo vehicle ===================== */
+function demoStatus(car){
+  const t=Date.now()/1000, ph=Math.floor(t/12)%6;   // tukar keadaan setiap 12 s
+  const base={lat:2.272022+Math.sin(t/60)*.002, lon:102.266857+Math.cos(t/60)*.002};
+  const drowsy=['NORMAL','NORMAL','MENGANTUK','NORMAL','TERTIDUR','NORMAL'][ph];
+  return {alcohol:{rise:ph===5?1.1:0.02, status:ph===5?'AMARAN':'NORMAL', voltage:ph===5?1.9:0.62},
+    car_id:car.id, car_name:car.name, drowsy,
+    drowsy_info:{ear:drowsy==='NORMAL'?0.29:0.17, eyes_closed_s:drowsy==='TERTIDUR'?2.6:drowsy==='MENGANTUK'?0.9:0, face:true, level:drowsy, mar:0.31, mode:'LBF', yawning:false},
+    gps:{fix:true, ...base, satellites:11, speed_kmh:42+Math.sin(t/7)*8},
+    phone:ph===3, phone_info:{det_fps:2.6, detected:ph===3, phone:ph===3, score:ph===3?0.81:0, seen_s:ph===3?1.4:0},
+    server_time:t};
+}
+
+/* ===================== Start ===================== */
+setInterval(tickClock,1000); tickClock();
+setMode(pref.mode||null);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
